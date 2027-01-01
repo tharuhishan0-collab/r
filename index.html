@@ -1,0 +1,1931 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LANKA GAME STUDIO | Powered by EthicalExploit</title>
+  <!-- Google Fonts: Orbitron, Rajdhani, JetBrains Mono, Noto Sans Sinhala -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Sinhala:wght@400;600;700&family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #050508;
+      --surface: #0a0a12;
+      --surface-2: #080810;
+      --red: #ff003c;
+      --red-dark: #c4002e;
+      --cyan: #00f0ff;
+      --green: #10b981;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', 'Noto Sans Sinhala', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    body.lang-si {
+      font-family: 'Noto Sans Sinhala', 'Inter', sans-serif;
+    }
+
+    .font-gaming { font-family: 'Orbitron', 'Rajdhani', sans-serif; }
+    .font-tech { font-family: 'Rajdhani', 'Inter', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #040407; }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, var(--red), var(--cyan));
+      border-radius: 4px;
+    }
+
+    /* Fullscreen Cyber Canvas */
+    #cyberCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.9;
+    }
+
+    /* CRT Scanlines & HUD Viewport Brackets */
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0.28;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.18) 0px,
+        rgba(0, 0, 0, 0.18) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    }
+
+    .hud-bracket {
+      position: fixed;
+      width: 24px;
+      height: 24px;
+      pointer-events: none;
+      z-index: 41;
+      opacity: 0.65;
+    }
+    .hud-tl { top: 8px; left: 8px; border-top: 2px solid var(--cyan); border-left: 2px solid var(--cyan); }
+    .hud-tr { top: 8px; right: 8px; border-top: 2px solid var(--red); border-right: 2px solid var(--red); }
+    .hud-bl { bottom: 8px; left: 8px; border-bottom: 2px solid var(--red); border-left: 2px solid var(--red); }
+    .hud-br { bottom: 8px; right: 8px; border-bottom: 2px solid var(--cyan); border-right: 2px solid var(--cyan); }
+
+    /* Top Scroll Laser Progress Bar */
+    .scroll-bar-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.05);
+      z-index: 60;
+    }
+    #scrollBar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--red), #ffffff, var(--cyan));
+      box-shadow: 0 0 14px var(--cyan);
+    }
+
+    /* Boot-up Preloader */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+    #preloader.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .preloader-box {
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+    .preloader-logo {
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      background: rgba(255, 0, 60, 0.14);
+      border: 1px solid var(--red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 0 30px rgba(255, 0, 60, 0.45);
+    }
+    .radar-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      border: 2px solid var(--red);
+      animation: radarPulse 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+      pointer-events: none;
+    }
+    .radar-ring.green { border-color: var(--green); }
+    @keyframes radarPulse {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      70% { transform: scale(1.3); opacity: 0; }
+      100% { transform: scale(1.3); opacity: 0; }
+    }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    #bootProgressFill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--red), var(--cyan));
+      transition: width 0.09s linear;
+    }
+    .skip-btn {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.2);
+      color: var(--muted);
+      padding: 6px 16px;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .skip-btn:hover { color: var(--cyan); border-color: var(--cyan); }
+
+    /* Layout Container */
+    .container {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Sticky Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(5, 5, 8, 0.85);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: #fff;
+    }
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--red), #550016);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(255, 0, 60, 0.45);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.06em;
+      background: linear-gradient(90deg, #fff, var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--red);
+      text-transform: uppercase;
+    }
+    nav.desktop-nav {
+      display: none;
+      align-items: center;
+      gap: 24px;
+    }
+    @media (min-width: 960px) {
+      nav.desktop-nav { display: flex; }
+    }
+    nav.desktop-nav a {
+      color: #d1d5db;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      position: relative;
+      transition: color 0.2s;
+    }
+    nav.desktop-nav a::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -4px;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--red), var(--cyan));
+      transition: width 0.25s;
+    }
+    nav.desktop-nav a:hover { color: var(--cyan); }
+    nav.desktop-nav a:hover::after { width: 100%; }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .lang-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.55);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.22);
+      transition: 0.2s;
+    }
+    .lang-btn:hover { background: rgba(0, 240, 255, 0.18); transform: translateY(-1px); }
+
+    .menu-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      color: #fff;
+      cursor: pointer;
+    }
+    @media (min-width: 960px) {
+      .menu-toggle { display: none; }
+    }
+
+    #mobileMenu {
+      display: none;
+      background: rgba(8, 8, 16, 0.96);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px 20px;
+    }
+    #mobileMenu.open { display: block; }
+    #mobileMenu a {
+      display: block;
+      padding: 11px 12px;
+      color: #e5e7eb;
+      text-decoration: none;
+      font-weight: 500;
+      border-radius: 10px;
+      transition: 0.2s;
+    }
+    #mobileMenu a:hover { background: rgba(0, 240, 255, 0.1); color: var(--cyan); }
+
+    /* Telemetry Bar */
+    .telemetry-bar {
+      position: relative;
+      z-index: 20;
+      background: rgba(8, 8, 18, 0.9);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .telemetry-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .telemetry-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+      animation: pulse 1.6s infinite;
+      margin-right: 6px;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .telemetry-metrics {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    /* Main Content */
+    main { position: relative; z-index: 10; }
+    section { padding: 84px 0; border-top: 1px solid rgba(255,255,255,0.05); }
+    section#home { border-top: none; padding-top: 72px; padding-bottom: 92px; }
+
+    /* Glow Utilities */
+    .glow-red {
+      box-shadow: 0 0 26px rgba(255, 0, 60, 0.42), inset 0 0 12px rgba(255, 0, 60, 0.16);
+    }
+    .glow-cyan {
+      box-shadow: 0 0 26px rgba(0, 240, 255, 0.35), inset 0 0 12px rgba(0, 240, 255, 0.14);
+    }
+
+    /* Cyber Glitch Typography */
+    .cyber-glitch {
+      position: relative;
+      display: inline-block;
+      animation: glitchSkew 5s infinite;
+    }
+    .cyber-glitch::before,
+    .cyber-glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .cyber-glitch::before {
+      color: var(--cyan);
+      animation: glitchTop 3.6s infinite linear;
+    }
+    .cyber-glitch::after {
+      color: var(--red);
+      animation: glitchBot 2.9s infinite linear;
+    }
+    @keyframes glitchSkew {
+      0%, 100% { transform: skew(0deg); }
+      20% { transform: skew(-1deg); }
+      22% { transform: skew(1.4deg); }
+      24% { transform: skew(0deg); }
+    }
+    @keyframes glitchTop {
+      0%, 92%, 100% { clip-path: inset(0 0 0 0); transform: translate(0); opacity: 0; }
+      93% { clip-path: inset(12% 0 62% 0); transform: translate(-4px, -1px); opacity: 0.9; }
+      96% { clip-path: inset(58% 0 18% 0); transform: translate(4px, 1px); opacity: 0.9; }
+    }
+    @keyframes glitchBot {
+      0%, 90%, 100% { clip-path: inset(0 0 0 0); transform: translate(0); opacity: 0; }
+      91% { clip-path: inset(65% 0 8% 0); transform: translate(5px, 2px); opacity: 0.85; }
+      95% { clip-path: inset(25% 0 45% 0); transform: translate(-5px, -1px); opacity: 0.85; }
+    }
+
+    /* Laser Sweep Effect */
+    .laser-sweep { position: relative; overflow: hidden; }
+    .laser-sweep::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.28), transparent);
+      transform: translateX(-100%);
+      animation: sweep 3.8s infinite;
+      pointer-events: none;
+    }
+    @keyframes sweep {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(200%); }
+    }
+
+    /* Hero */
+    .hero-wrap { text-align: center; max-width: 960px; margin: 0 auto; }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 18px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255,0,60,0.2), rgba(0,240,255,0.2));
+      border: 1px solid rgba(255,0,60,0.55);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #fff;
+      margin-bottom: 24px;
+    }
+    .hero-title {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: clamp(2.1rem, 6.2vw, 4.6rem);
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+    }
+    .hero-gradient {
+      display: block;
+      margin-top: 8px;
+      background: linear-gradient(90deg, var(--red), #fff, var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .typer-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 24px;
+      padding: 8px 16px;
+      border-radius: 10px;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--cyan);
+      max-width: 100%;
+    }
+    .cursor {
+      width: 8px;
+      height: 15px;
+      background: var(--cyan);
+      display: inline-block;
+      animation: pulse 0.9s infinite;
+    }
+    .hero-sub {
+      margin: 22px auto 0;
+      max-width: 680px;
+      color: #d1d5db;
+      font-size: 16px;
+      line-height: 1.65;
+    }
+    .btn-row {
+      margin-top: 34px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-red {
+      background: linear-gradient(90deg, var(--red), var(--red-dark));
+      color: #fff;
+      box-shadow: 0 0 24px rgba(255, 0, 60, 0.42);
+    }
+    .btn-cyan-outline {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(0, 240, 255, 0.7);
+      color: var(--cyan);
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.25);
+    }
+    .btn-wa {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      color: #6ee7b7;
+    }
+    .btn-wa-solid {
+      background: linear-gradient(90deg, #10b981, #14b8a6);
+      color: #02140e;
+      font-weight: 800;
+      box-shadow: 0 0 28px rgba(16, 185, 129, 0.4);
+    }
+
+    /* Grids */
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+
+    /* Stats */
+    .stats-grid { margin-top: 56px; }
+
+    /* 3D Tilt Cards with HUD corner ticks */
+    .cyber-card {
+      position: relative;
+      background: rgba(10, 10, 18, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      backdrop-filter: blur(10px);
+      transform-style: preserve-3d;
+      transition: transform 0.12s ease-out, border-color 0.25s;
+    }
+    .cyber-card.accent-red:hover { border-color: rgba(255, 0, 60, 0.55); }
+    .cyber-card.accent-cyan:hover { border-color: rgba(0, 240, 255, 0.55); }
+    .tick {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      opacity: 0.45;
+      pointer-events: none;
+      transition: 0.25s;
+    }
+    .cyber-card:hover .tick { width: 18px; height: 18px; opacity: 1; }
+    .accent-cyan .tick { border-color: var(--cyan); }
+    .accent-red .tick { border-color: var(--red); }
+    .tick-tl { top: 0; left: 0; border-top: 2px solid; border-left: 2px solid; border-top-left-radius: 6px; }
+    .tick-tr { top: 0; right: 0; border-top: 2px solid; border-right: 2px solid; border-top-right-radius: 6px; }
+    .tick-bl { bottom: 0; left: 0; border-bottom: 2px solid; border-left: 2px solid; border-bottom-left-radius: 6px; }
+    .tick-br { bottom: 0; right: 0; border-bottom: 2px solid; border-right: 2px solid; border-bottom-right-radius: 6px; }
+
+    .stat-val {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 800;
+      font-size: 28px;
+      background: linear-gradient(90deg, #fff, var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .stat-label { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+    /* Section Header */
+    .sec-head { text-align: center; max-width: 720px; margin: 0 auto 48px; }
+    .sec-badge {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+    }
+    .sec-badge.cyan { color: var(--cyan); }
+    .sec-badge.red { color: var(--red); }
+    .sec-title {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.75rem, 4vw, 2.85rem);
+      color: #fff;
+      margin-top: 8px;
+    }
+    .sec-desc { color: var(--muted); margin-top: 14px; font-size: 15px; }
+
+    /* Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px) scale(0.98);
+      transition: opacity 0.65s ease-out, transform 0.65s ease-out;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* SNon VBD Playground */
+    .playground {
+      margin-top: 32px;
+      background: #080810;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .pg-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid var(--border);
+    }
+    .pg-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pg-tab {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(255,255,255,0.06);
+      color: #d1d5db;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .pg-tab.active {
+      background: var(--cyan);
+      color: #02080a;
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.5);
+    }
+    .pg-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pg-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .pg-btn:hover { background: rgba(255,255,255,0.12); }
+    .pg-btn.run {
+      border: none;
+      background: linear-gradient(90deg, var(--red), var(--red-dark));
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 0 16px rgba(255, 0, 60, 0.4);
+    }
+    .pg-body {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 900px) {
+      .pg-body { grid-template-columns: 3fr 2fr; }
+    }
+    .pg-code {
+      padding: 22px;
+      background: #06060a;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.65;
+      color: #b5f5ff;
+      white-space: pre;
+    }
+    .pg-console {
+      padding: 22px;
+      background: #040407;
+      border-top: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      min-height: 190px;
+    }
+    @media (min-width: 900px) {
+      .pg-console { border-top: none; border-left: 1px solid var(--border); }
+    }
+    .console-title {
+      color: var(--red);
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+    .console-log { color: #34d399; margin-bottom: 6px; line-height: 1.45; }
+
+    /* Syntax highlight helpers */
+    .tok-com { color: #6b7280; }
+    .tok-kw { color: #ff4d79; font-weight: 600; }
+    .tok-fn { color: #00f0ff; }
+    .tok-str { color: #fcd34d; }
+    .tok-num { color: #a78bfa; }
+
+    /* 2D / 3D Switcher */
+    .mode-switch {
+      display: inline-flex;
+      padding: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin: 0 auto 38px;
+      gap: 6px;
+    }
+    .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 22px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+    .mode-btn.active-2d {
+      background: linear-gradient(90deg, var(--red), var(--red-dark));
+      color: #fff;
+      box-shadow: 0 0 20px rgba(255, 0, 60, 0.4);
+    }
+    .mode-btn.active-3d {
+      background: linear-gradient(90deg, var(--cyan), #0099cc);
+      color: #02080a;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+    }
+
+    .tag-pill {
+      display: inline-block;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 14px;
+    }
+    .tag-red { background: rgba(255, 0, 60, 0.15); color: var(--red); }
+    .tag-cyan { background: rgba(0, 240, 255, 0.15); color: var(--cyan); }
+
+    /* Join Team Form */
+    .join-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    @media (min-width: 920px) {
+      .join-grid { grid-template-columns: 5fr 7fr; }
+    }
+    .role-item {
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: rgba(10, 10, 18, 0.85);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: 0.2s;
+      margin-bottom: 12px;
+    }
+    .role-item:hover { border-color: rgba(255,255,255,0.3); }
+    .role-item.selected {
+      background: rgba(255, 0, 60, 0.1);
+      border-color: var(--red);
+      box-shadow: 0 0 20px rgba(255, 0, 60, 0.25);
+    }
+    .form-box {
+      background: rgba(10, 10, 18, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 30px;
+    }
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #d1d5db;
+      margin-bottom: 6px;
+    }
+    .form-control {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #050508;
+      border: 1px solid rgba(255,255,255,0.16);
+      color: #fff;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-control:focus { border-color: var(--cyan); }
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 600px) {
+      .form-row-2 { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* Contact Box */
+    .contact-box {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 48px 28px;
+      border-radius: 28px;
+      text-align: center;
+      background: linear-gradient(135deg, rgba(28, 4, 14, 0.95), rgba(9, 9, 18, 0.95), rgba(4, 20, 28, 0.95));
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+    .phone-chip {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 26px;
+      padding: 12px 22px;
+      border-radius: 16px;
+      background: rgba(0,0,0,0.55);
+      border: 1px solid var(--border);
+    }
+    .phone-num {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: 0.12em;
+      color: #fff;
+    }
+
+    /* Footer */
+    footer {
+      position: relative;
+      z-index: 10;
+      border-top: 1px solid var(--border);
+      background: #040407;
+      padding: 32px 20px;
+      text-align: center;
+    }
+
+    /* Floating WhatsApp Button */
+    .float-wa {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 55;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: var(--green);
+      color: #02140e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      box-shadow: 0 0 28px rgba(16, 185, 129, 0.65);
+      transition: transform 0.2s;
+    }
+    .float-wa:hover { transform: scale(1.1); }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--surface);
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      border-radius: 24px;
+      padding: 28px;
+      position: relative;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.8);
+    }
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .modal-box {
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #050508;
+      border: 1px solid var(--border);
+      margin-top: 14px;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      z-index: 95;
+      background: #091815;
+      border: 1px solid var(--green);
+      color: #6ee7b7;
+      padding: 11px 22px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.35);
+      opacity: 0;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      pointer-events: none;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- BOOT-UP PRELOADER -->
+  <div id="preloader">
+    <div class="preloader-box">
+      <div class="preloader-logo">
+        <span class="radar-ring"></span>
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ff003c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/>
+          <line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/>
+          <rect x="2" y="6" width="20" height="12" rx="2"/>
+        </svg>
+      </div>
+      <div class="font-gaming" style="font-size:22px;font-weight:900;letter-spacing:0.12em;">LANKA GAME STUDIO</div>
+      <div id="bootStatus" class="font-mono" style="font-size:11px;color:#00f0ff;letter-spacing:0.15em;">INITIALIZING SNon VBD ENGINE...</div>
+      <div class="progress-track">
+        <div id="bootProgressFill"></div>
+      </div>
+      <button class="skip-btn" id="skipBootBtn">SKIP</button>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN CYBER CANVAS (3D GRID + HEX RAIN + PARTICLES + MOUSE SPOTLIGHT) -->
+  <canvas id="cyberCanvas"></canvas>
+
+  <!-- CRT SCANLINES & HUD CORNER BRACKETS -->
+  <div class="scanlines"></div>
+  <div class="hud-bracket hud-tl"></div>
+  <div class="hud-bracket hud-tr"></div>
+  <div class="hud-bracket hud-bl"></div>
+  <div class="hud-bracket hud-br"></div>
+
+  <!-- TOP SCROLL LASER BAR -->
+  <div class="scroll-bar-wrap"><div id="scrollBar"></div></div>
+
+  <!-- STICKY NAVBAR -->
+  <header>
+    <div class="container nav-inner">
+      <a href="#home" class="brand">
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/>
+            <line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/>
+            <rect x="2" y="6" width="20" height="12" rx="2"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">LANKA GAME STUDIO</div>
+          <div class="brand-sub">Powered by EthicalExploit</div>
+        </div>
+      </a>
+
+      <nav class="desktop-nav">
+        <a href="#home" data-i18n="nav_home">Home</a>
+        <a href="#snon" data-i18n="nav_snon">SNon VBD</a>
+        <a href="#dev" data-i18n="nav_dev">2D &amp; 3D</a>
+        <a href="#ai" data-i18n="nav_ai">AI Tools</a>
+        <a href="#features" data-i18n="nav_features">Features</a>
+        <a href="#join" data-i18n="nav_join">Join Team</a>
+        <a href="#contact" data-i18n="nav_contact">Contact</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="lang-btn" id="langToggle" aria-label="Switch Language">
+          <span>🌐</span>
+          <span id="langLabel">සිංහල</span>
+        </button>
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">☰</button>
+      </div>
+    </div>
+
+    <div id="mobileMenu">
+      <a href="#home" data-i18n="nav_home">Home</a>
+      <a href="#snon" data-i18n="nav_snon">SNon VBD</a>
+      <a href="#dev" data-i18n="nav_dev">2D &amp; 3D</a>
+      <a href="#ai" data-i18n="nav_ai">AI Tools</a>
+      <a href="#features" data-i18n="nav_features">Features</a>
+      <a href="#join" data-i18n="nav_join">Join Team</a>
+      <a href="#contact" data-i18n="nav_contact">Contact</a>
+    </div>
+  </header>
+
+  <!-- REAL-TIME TELEMETRY BAR -->
+  <div class="telemetry-bar">
+    <div class="container telemetry-inner">
+      <div><span class="telemetry-dot"></span><strong style="color:#34d399;">ENGINE ONLINE</strong></div>
+      <div class="telemetry-metrics">
+        <span>FPS: <strong id="telFps" style="color:#fff;">120</strong></span>
+        <span>PING: <strong id="telPing" style="color:#fff;">14ms</strong></span>
+        <span>LOAD: <strong id="telLoad" style="color:#fff;">38%</strong></span>
+        <span>NODES: <strong id="telNodes" style="color:#fff;">512</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <!-- 1. HERO SECTION -->
+    <section id="home">
+      <div class="container hero-wrap">
+        <div class="hero-badge laser-sweep">
+          <span>⚡</span>
+          <span data-i18n="hero_badge">NEXT-GEN SRI LANKAN GAME DEVELOPMENT ECOSYSTEM</span>
+        </div>
+
+        <h1 class="hero-title">
+          <span class="cyber-glitch" data-text="LANKA GAME STUDIO">LANKA GAME STUDIO</span>
+          <span class="hero-gradient" data-i18n="hero_line2">CYBER ENGINE v2.7</span>
+        </h1>
+
+        <div class="typer-box">
+          <span style="color:#ff003c;font-weight:700;">&gt;_</span>
+          <span id="typerText"></span>
+          <span class="cursor"></span>
+        </div>
+
+        <p class="hero-sub" data-i18n="hero_sub">
+          From our custom SNon VBD programming language to AI-powered 2D &amp; 3D pipelines and EthicalExploit security — we empower Sri Lankan and global creators to build world-class games.
+        </p>
+
+        <div class="btn-row">
+          <a href="#snon" class="btn btn-red laser-sweep" data-i18n="hero_cta1">Explore SNon VBD</a>
+          <a href="#join" class="btn btn-cyan-outline" data-i18n="hero_cta2">Join Our Team</a>
+          <a href="https://wa.me/94723344343" target="_blank" rel="noopener noreferrer" class="btn btn-wa" data-i18n="hero_cta3">WhatsApp Us</a>
+        </div>
+
+        <div class="grid-4 stats-grid">
+          <div class="cyber-card accent-red reveal" data-tilt>
+            <span class="tick tick-tl"></span><span class="tick tick-tr"></span><span class="tick tick-bl"></span><span class="tick tick-br"></span>
+            <div class="stat-val">2D &amp; 3D</div>
+            <div class="stat-label" data-i18n="stat_1">Game Engines</div>
+          </div>
+          <div class="cyber-card accent-cyan reveal" data-tilt>
+            <span class="tick tick-tl"></span><span class="tick tick-tr"></span><span class="tick tick-bl"></span><span class="tick tick-br"></span>
+            <div class="stat-val">SNon VBD</div>
+            <div class="stat-label" data-i18n="stat_2">Custom Language</div>
+          </div>
+          <div class="cyber-card accent-red reveal" data-tilt>
+            <span class="tick tick-tl"></span><span class="tick tick-tr"></span><span class="tick tick-bl"></span><span class="tick tick-br"></span>
+            <div class="stat-val">12+ Tools</div>
+            <div class="stat-label" data-i18n="stat_3">AI Pipelines</div>
+          </div>
+          <div class="cyber-card accent-cyan reveal" data-tilt>
+            <span class="tick tick-tl"></span><span class="tick tick-tr"></span><span class="tick tick-bl"></span><span class="tick tick-br"></span>
+            <div class="stat-val">500+</div>
+            <div class="stat-label" data-i18n="stat_4">Active Creators</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SNon VBD PROGRAMMING LANGUAGE -->
+    <section id="snon">
+      <div class="container">
+        <div class="sec-head reveal">
+          <div class="sec-badge cyan" data-i18n="snon_badge">CUSTOM PROGRAMMING LANGUAGE</div>
+          <h2 class="sec-title cyber-glitch" data-text="SNon VBD Language" data-i18n="snon_title">SNon VBD Language</h2>
+          <p class="sec-desc" data-i18n="snon_desc">
+            Designed specifically for fast, expressive, and secure game logic. Learn in minutes with English and Sinhala community documentation.
+          </p>
+        </div>
+
+        <div class="grid-4">
+          <div class="cyber-card accent-red reveal" data-tilt>
+            <span class="tick tick-tl"></span><span class="tick tick-tr"></span><span class="tick tick-bl"></span><span class="tick tick-br"></span>
+            <h3 class="font-tech" style="font-size:20px;margin-bottom:8px;color:#fff;" data-i18n="snon_f1_t">Ultra-Simple Syntax</h3>
+            <p style="font-size:13px;color:var(--muted);" data-i18n="snon_f1_d">Human-readable game commands reduce boilerplate by up to 60% compared to traditional engines.</p>
+          </div>
+          <div class="cyber-card accent-cyan reveal" data-tilt>
+            <span class="tick tick-tl"></span><span class="tick tick-tr"></span><span class="tick tick-bl"></span><span class="tick tick-br"></span>
+            <h3 class="font-tech" style="font-size:20px;margin-bottom:8px;color:#fff;" data-i18n="snon_f2_t">Game-Ready Logic</h3>
+            <p style="font-size:13px;color:var(--muted);" data-i18n="snon_f2_d">Built-in primitives for sprites, physics, collision events, timers, and state machines.</p>
+          </div>
+          <div class="cyber-card accent-red reveal" data-tilt>
+            <span class="tick tick-tl"></span><span class="tick tick-tr"></span><span class="tick tick-bl"></span><span class="tick tick-br"></span>
+            <h3 class="font-tech" style="font-size:20px;margin-bottom:8px;color:#fff;" data-i18n="snon_f3_t">Fast Compilation</h3>
+            <p style="font-size:13px;color:var(--muted);" data-i18n="snon_f3_d">Optimized bytecode compiler targets Android, PC, and WebGL with zero lag.</p>
+          </div>
+          <div class="cyber-card accent-cyan reveal" data-tilt>
+            <span class="tick tick-tl"></span><span class="tick tick-tr"></span><span class="tick tick-bl"></span><span class="tick tick-br"></span>
+            <h3 class="font-tech" style="font-size:20px;margin-bottom:8px;color:#fff;" data-i18n="snon_f4_t">Bilingual Docs</h3>
+            <p style="font-size:13px;color:var(--muted);" data-i18n="snon_f4_d">Official tutorials, API guides, and starter kits available in both English and Sinhala.</p>
+          </div>
+        </div>
+
+        <div class="playground reveal">
+          <div class="pg-toolbar">
+            <div class="pg-tabs">
+              <button class="pg-tab active" data-snippet="player">Basic Player</button>
+              <button class="pg-tab" data-snippet="enemy">Enemy AI</button>
+              <button class="pg-tab" data-snippet="shader">Shader Effect</button>
+            </div>
+            <div class="pg-actions">
+              <button class="pg-btn" id="copyCodeBtn" data-i18n="copy_code">Copy Code</button>
+              <button class="pg-btn run" id="runSimBtn" data-i18n="run_sim">▶ Run Simulation</button>
+            </div>
+          </div>
+          <div class="pg-body">
+            <div class="pg-code" id="codeDisplay"></div>
+            <div class="pg-console">
+              <div class="console-title" data-i18n="console_title">SNon VBD Runtime Console</div>
+              <div id="consoleOutput">
+                <div class="console-log">// Click "Run Simulation" to compile and test SNon VBD bytecode...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 2D & 3D GAME DEVELOPMENT -->
+    <section id="dev">
+      <div class="container">
+        <div class="sec-head reveal">
+          <div class="sec-badge red" data-i18n="dev_badge">ENGINE CAPABILITIES</div>
+          <h2 class="sec-title cyber-glitch" data-text="2D &amp; 3D Game Development" data-i18n="dev_title">2D &amp; 3D Game Development</h2>
+          <p class="sec-desc" data-i18n="dev_desc">
+            Switch between our high-speed 2D pipeline and cinematic 3D engine architecture tailored for mobile and desktop.
+          </p>
+        </div>
+
+        <div style="text-align:center;">
+          <div class="mode-switch">
+            <button class="mode-btn active-2d" id="btn2D" data-i18n="tab_2d">2D Game Development</button>
+            <button class="mode-btn" id="btn3D" data-i18n="tab_3d">3D Game Development</button>
+          </div>
+        </div>
+
+        <div class="grid-4" id="devCardsContainer"></div>
+      </div>
+    </section>
+
+    <!-- 4. AI-POWERED DEVELOPMENT TOOLS -->
+    <section id="ai">
+      <div class="container">
+        <div class="sec-head reveal">
+          <div class="sec-badge cyan" data-i18n="ai_badge">NEXT-GEN WORKFLOW</div>
+          <h2 class="sec-title cyber-glitch" data-text="AI-Powered Tools" data-i18n="ai_title">AI-Powered Development Tools</h2>
+          <p class="sec-desc" data-i18n="ai_desc">
+            Accelerate production with EthicalExploit AI assistants designed for NPCs, level design, security auditing, and visual assets.
+          </p>
+        </div>
+
+        <div class="grid-2" id="aiCardsContainer"></div>
+      </div>
+    </section>
+
+    <!-- 5. CORE GAME DEVELOPMENT FEATURES -->
+    <section id="features">
+      <div class="container">
+        <div class="sec-head reveal">
+          <div class="sec-badge red" data-i18n="feat_badge">STUDIO PLATFORM</div>
+          <h2 class="sec-title cyber-glitch" data-text="Core Features" data-i18n="feat_title">Core Game Development Features</h2>
+          <p class="sec-desc" data-i18n="feat_desc">
+            Everything modern studios need to ship secure, high-FPS games across every platform.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <div class="cyber-card accent-cyan reveal" data-tilt>
+            <span class="tick tick-tl"></span><span class="tick tick-tr"></span><span class="tick tick-bl"></span><span class="tick tick-br"></span>
+            <h3 class="font-tech" style="font-size:21px;margin-bottom:8px;">🌐 Multiplayer Networking</h3>
+            <p style="font-size:14px;color:var(--muted);">Low-latency WebSocket &amp; UDP relay servers ready for co-op and competitive PvP.</p>
+          </div>
+          <div class="cyber-card accent-red reveal" data-tilt>
+            <span class="tick tick-tl"></span><span class="tick tick-tr"></span><span class="tick tick-bl"></span><span class="tick tick-br"></span>
+            <h3 class="font-tech" style="font-size:21px;margin-bottom:8px;">📱 Cross-Platform Export</h3>
+            <p style="font-size:14px;color:var(--muted);">One codebase to build for Android, Windows PC, Linux, and instant WebGL.</p>
+          </div>
+          <div class="cyber-card accent-cyan reveal" data-tilt>
+            <span class="tick tick-tl"></span><span class="tick tick-tr"></span><span class="tick tick-bl"></span><span class="tick tick-br"></span>
+            <h3 class="font-tech" style="font-size:21px;margin-bottom:8px;">🛡️ EthicalExploit Anti-Cheat</h3>
+            <p style="font-size:14px;color:var(--muted);">Encrypted game packets, memory tamper protection, and server-side validation.</p>
+          </div>
+          <div class="cyber-card accent-red reveal" data-tilt>
+            <span class="tick tick-tl"></span><span class="tick tick-tr"></span><span class="tick tick-bl"></span><span class="tick tick-br"></span>
+            <h3 class="font-tech" style="font-size:21px;margin-bottom:8px;">✨ Real-Time Shader Editor</h3>
+            <p style="font-size:14px;color:var(--muted);">Live preview neon bloom, dissolve, hologram, and water distortion effects.</p>
+          </div>
+          <div class="cyber-card accent-cyan reveal" data-tilt>
+            <span class="tick tick-tl"></span><span class="tick tick-tr"></span><span class="tick tick-bl"></span><span class="tick tick-br"></span>
+            <h3 class="font-tech" style="font-size:21px;margin-bottom:8px;">⚙️ Performance Profiler</h3>
+            <p style="font-size:14px;color:var(--muted);">Real-time FPS, GPU draw call, and RAM diagnostics directly inside the viewport.</p>
+          </div>
+          <div class="cyber-card accent-red reveal" data-tilt>
+            <span class="tick tick-tl"></span><span class="tick tick-tr"></span><span class="tick tick-bl"></span><span class="tick tick-br"></span>
+            <h3 class="font-tech" style="font-size:21px;margin-bottom:8px;">🚀 Lanka Asset Store</h3>
+            <p style="font-size:14px;color:var(--muted);">Share and download Sri Lankan-themed 3D models, audio packs, and SNon VBD plugins.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. JOIN OUR DEVELOPMENT TEAM -->
+    <section id="join">
+      <div class="container">
+        <div class="sec-head reveal">
+          <div class="sec-badge cyan" data-i18n="join_badge">CAREERS &amp; COMMUNITY</div>
+          <h2 class="sec-title cyber-glitch" data-text="Join Our Team" data-i18n="join_title">Join Our Development Team</h2>
+          <p class="sec-desc" data-i18n="join_desc">
+            Passionate about gaming, coding, 3D art, or AI? Apply below and connect directly with Lanka Game Studio on WhatsApp.
+          </p>
+        </div>
+
+        <div class="join-grid reveal">
+          <div id="rolesList"></div>
+
+          <div class="form-box">
+            <h3 class="font-gaming" style="font-size:22px;margin-bottom:22px;" data-i18n="form_title">Developer Application Form</h3>
+            <form id="joinForm">
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="appName" data-i18n="label_name">Full Name *</label>
+                  <input type="text" id="appName" class="form-control" placeholder="e.g. Kasun Perera" required />
+                </div>
+                <div class="form-group">
+                  <label for="appEmail" data-i18n="label_email">Email / Phone *</label>
+                  <input type="text" id="appEmail" class="form-control" placeholder="e.g. 0723344343" required />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="appRole" data-i18n="label_role">Select Role</label>
+                <select id="appRole" class="form-control">
+                  <option value="Game Programmer">Game Programmer</option>
+                  <option value="2D / 3D Artist">2D / 3D Artist</option>
+                  <option value="AI Engineer">AI Engineer</option>
+                  <option value="Sound Designer">Sound Designer</option>
+                  <option value="Beta Tester & QA">Beta Tester &amp; QA</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="appMsg" data-i18n="label_msg">Message / Portfolio Link</label>
+                <textarea id="appMsg" rows="4" class="form-control" placeholder="Tell us about your skills or projects..."></textarea>
+              </div>
+
+              <p id="formError" style="color:#ff003c;font-size:13px;margin-bottom:12px;display:none;"></p>
+
+              <button type="submit" class="btn btn-red laser-sweep" style="width:100%;" data-i18n="btn_submit_wa">
+                Send Application via WhatsApp
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. CONTACT -->
+    <section id="contact">
+      <div class="container">
+        <div class="contact-box reveal">
+          <h2 class="font-gaming" style="font-size:clamp(1.6rem,4vw,2.4rem);" data-i18n="contact_title">Ready to Build Your Dream Game?</h2>
+          <p style="color:#d1d5db;margin-top:12px;font-size:15px;" data-i18n="contact_sub">
+            Chat with our core team directly on WhatsApp or call us anytime.
+          </p>
+
+          <div>
+            <div class="phone-chip">
+              <span style="color:#00f0ff;">📞</span>
+              <span class="phone-num">0723344343</span>
+              <button class="pg-btn" id="copyPhoneBtn" data-i18n="copy_num">Copy Number</button>
+            </div>
+          </div>
+
+          <div style="margin-top:26px;">
+            <a href="https://wa.me/94723344343" target="_blank" rel="noopener noreferrer" class="btn btn-wa-solid" data-i18n="chat_wa_btn">
+              Chat on WhatsApp (0723344343) ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="font-gaming" style="font-size:14px;letter-spacing:0.14em;color:#fff;">LANKA GAME STUDIO</div>
+    <div class="font-tech" style="font-size:12px;letter-spacing:0.18em;color:#ff003c;text-transform:uppercase;margin-top:4px;">Powered by EthicalExploit</div>
+    <p style="font-size:12px;color:#6b7280;margin-top:10px;">© 2027 LANKA GAME STUDIO. All rights reserved. | Contact: 0723344343</p>
+  </footer>
+
+  <!-- FLOATING WHATSAPP BUTTON -->
+  <a href="https://wa.me/94723344343" target="_blank" rel="noopener noreferrer" class="float-wa" aria-label="Chat on WhatsApp">
+    <span class="radar-ring green"></span>
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+    </svg>
+  </a>
+
+  <!-- AI TOOL DEMO MODAL -->
+  <div class="modal-overlay" id="aiModal">
+    <div class="modal-card">
+      <button class="modal-close" id="closeModalBtn">×</button>
+      <div class="font-tech" style="font-size:12px;letter-spacing:0.18em;color:#00f0ff;text-transform:uppercase;" data-i18n="modal_badge">AI Engine Live Simulation</div>
+      <h3 class="font-gaming" id="modalTitle" style="font-size:22px;margin-top:6px;"></h3>
+      <div class="modal-box">
+        <div class="font-mono" style="font-size:11px;color:#9ca3af;margin-bottom:6px;">SAMPLE PROMPT:</div>
+        <div id="modalPrompt" style="font-size:14px;color:#fff;"></div>
+      </div>
+      <div class="modal-box" style="border-color:rgba(16,185,129,0.4);">
+        <div class="font-mono" style="font-size:11px;color:#34d399;margin-bottom:6px;">AI ENGINE OUTPUT:</div>
+        <pre id="modalOutput" class="font-mono" style="font-size:12px;color:#6ee7b7;white-space:pre-wrap;line-height:1.55;"></pre>
+      </div>
+      <button class="btn btn-red" id="modalCloseAction" style="width:100%;margin-top:20px;">Close Preview</button>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast">Copied!</div>
+
+  <script>
+    // --- BILINGUAL DICTIONARY (EN / SI) ---
+    const I18N = {
+      en: {
+        nav_home: 'Home', nav_snon: 'SNon VBD', nav_dev: '2D & 3D', nav_ai: 'AI Tools',
+        nav_features: 'Features', nav_join: 'Join Team', nav_contact: 'Contact',
+        hero_badge: 'NEXT-GEN SRI LANKAN GAME DEVELOPMENT ECOSYSTEM',
+        hero_line2: 'CYBER ENGINE v2.7',
+        hero_sub: 'From our custom SNon VBD programming language to AI-powered 2D & 3D pipelines and EthicalExploit security — we empower Sri Lankan and global creators to build world-class games.',
+        hero_cta1: 'Explore SNon VBD', hero_cta2: 'Join Our Team', hero_cta3: 'WhatsApp Us',
+        stat_1: 'Game Engines', stat_2: 'Custom Language', stat_3: 'AI Pipelines', stat_4: 'Active Creators',
+        snon_badge: 'CUSTOM PROGRAMMING LANGUAGE', snon_title: 'SNon VBD Language',
+        snon_desc: 'Designed specifically for fast, expressive, and secure game logic. Learn in minutes with English and Sinhala community documentation.',
+        snon_f1_t: 'Ultra-Simple Syntax', snon_f1_d: 'Human-readable game commands reduce boilerplate by up to 60% compared to traditional engines.',
+        snon_f2_t: 'Game-Ready Logic', snon_f2_d: 'Built-in primitives for sprites, physics, collision events, timers, and state machines.',
+        snon_f3_t: 'Fast Compilation', snon_f3_d: 'Optimized bytecode compiler targets Android, PC, and WebGL with zero lag.',
+        snon_f4_t: 'Bilingual Docs', snon_f4_d: 'Official tutorials, API guides, and starter kits available in both English and Sinhala.',
+        copy_code: 'Copy Code', run_sim: '▶ Run Simulation', console_title: 'SNon VBD Runtime Console',
+        dev_badge: 'ENGINE CAPABILITIES', dev_title: '2D & 3D Game Development',
+        dev_desc: 'Switch between our high-speed 2D pipeline and cinematic 3D engine architecture tailored for mobile and desktop.',
+        tab_2d: '2D Game Development', tab_3d: '3D Game Development',
+        ai_badge: 'NEXT-GEN WORKFLOW', ai_title: 'AI-Powered Development Tools',
+        ai_desc: 'Accelerate production with EthicalExploit AI assistants designed for NPCs, level design, security auditing, and visual assets.',
+        feat_badge: 'STUDIO PLATFORM', feat_title: 'Core Game Development Features',
+        feat_desc: 'Everything modern studios need to ship secure, high-FPS games across every platform.',
+        join_badge: 'CAREERS & COMMUNITY', join_title: 'Join Our Development Team',
+        join_desc: 'Passionate about gaming, coding, 3D art, or AI? Apply below and connect directly with Lanka Game Studio on WhatsApp.',
+        form_title: 'Developer Application Form',
+        label_name: 'Full Name *', label_email: 'Email / Phone *', label_role: 'Select Role',
+        label_msg: 'Message / Portfolio Link', btn_submit_wa: 'Send Application via WhatsApp',
+        contact_title: 'Ready to Build Your Dream Game?',
+        contact_sub: 'Chat with our core team directly on WhatsApp or call us anytime.',
+        copy_num: 'Copy Number', chat_wa_btn: 'Chat on WhatsApp (0723344343) ↗',
+        modal_badge: 'AI Engine Live Simulation',
+        typer_lines: [
+          'Compiling SNon VBD Game Logic at 120 FPS...',
+          'EthicalExploit Anti-Cheat Shield: ONLINE',
+          'AI Procedural Worlds & NPCs: READY',
+          'ශ්‍රී ලංකාවේ නවීනතම ක්‍රීඩා නිර්මාණ පද්ධතිය'
+        ]
+      },
+      si: {
+        nav_home: 'මුල් පිටුව', nav_snon: 'SNon VBD', nav_dev: '2D & 3D', nav_ai: 'AI මෙවලම්',
+        nav_features: 'විශේෂාංග', nav_join: 'එක්වන්න', nav_contact: 'සම්බන්ධ වන්න',
+        hero_badge: 'ශ්‍රී ලංකාවේ නවීනතම ක්‍රීඩා නිර්මාණ පද්ධතිය',
+        hero_line2: 'CYBER ENGINE v2.7',
+        hero_sub: 'අපගේම SNon VBD පරිගණක භාෂාව, AI-බලගැන්වූ 2D සහ 3D මෙවලම් සහ EthicalExploit ආරක්ෂක තාක්ෂණය සමඟ ලෝක මට්ටමේ පරිගණක සහ ජංගම ක්‍රීඩා නිර්මාණය කරන්න.',
+        hero_cta1: 'SNon VBD ගවේෂණය කරන්න', hero_cta2: 'කණ්ඩායමට එක්වන්න', hero_cta3: 'WhatsApp සම්බන්ධතා',
+        stat_1: 'ක්‍රීඩා එන්ජින්', stat_2: 'විශේෂ භාෂාව', stat_3: 'AI මෙවලම්', stat_4: 'නිර්මාණකරුවන්',
+        snon_badge: 'විශේෂ පරිගණක භාෂාව', snon_title: 'SNon VBD භාෂාව',
+        snon_desc: 'වේගවත්, පහසු සහ ආරක්ෂිත ක්‍රීඩා නිර්මාණය සඳහාම නිපදවන ලද භාෂාවකි. සිංහල සහ ඉංග්‍රීසි මාර්ගෝපදේශ සමඟ ඉතා ඉක්මනින් ඉගෙන ගන්න.',
+        snon_f1_t: 'ඉතා සරල කේතනය', snon_f1_d: 'සාම්ප්‍රදායික භාෂාවන්ට වඩා 60% කින් අඩු කේත ප්‍රමාණයකින් ක්‍රීඩා නිර්මාණය කළ හැක.',
+        snon_f2_t: 'ක්‍රීඩා සඳහාම සැකසූ තාක්ෂණය', snon_f2_d: 'Sprites, Physics, Collisions සහ Timers සඳහා පෙර-සැකසූ පහසු විධාන.',
+        snon_f3_t: 'වේගවත් Compilation', snon_f3_d: 'Android, PC සහ WebGL සඳහා කිසිදු ප්‍රමාදයකින් තොරව වේගවත් ක්‍රියාකාරිත්වය.',
+        snon_f4_t: 'සිංහල & ඉංග්‍රීසි මාර්ගෝපදේශ', snon_f4_d: 'සියලුම උපදෙස්, උදාහරණ සහ API විස්තර සිංහලෙන් සහ ඉංග්‍රීසියෙන් ලබාගත හැක.',
+        copy_code: 'කේතය පිටපත් කරන්න', run_sim: '▶ ක්‍රියාත්මක කරන්න', console_title: 'SNon VBD ක්‍රියාකාරී කොන්සෝලය',
+        dev_badge: 'එන්ජින් හැකියාවන්', dev_title: '2D සහ 3D ක්‍රීඩා නිර්මාණය',
+        dev_desc: 'ජංගම දුරකථන සහ පරිගණක සඳහා උසස් තත්ත්වයේ 2D සහ 3D ක්‍රීඩා නිර්මාණ තාක්ෂණයන්.',
+        tab_2d: '2D ක්‍රීඩා නිර්මාණය', tab_3d: '3D ක්‍රීඩා නිර්මාණය',
+        ai_badge: 'නවීනතම AI තාක්ෂණය', ai_title: 'AI-බලගැන්වූ නිර්මාණ මෙවලම්',
+        ai_desc: 'NPC සංවාද, මට්ටම් නිර්මාණය, EthicalExploit ආරක්ෂක පරීක්ෂාව සහ දෘශ්‍ය නිර්මාණ AI මඟින් පහසු කරගන්න.',
+        feat_badge: 'ස්ටුඩියෝ වේදිකාව', feat_title: 'ප්‍රධාන ක්‍රීඩා නිර්මාණ විශේෂාංග',
+        feat_desc: 'ආරක්ෂිත සහ වේගවත් ක්‍රීඩා නිර්මාණය කිරීමට අවශ්‍ය සියලුම නවීන පහසුකම්.',
+        join_badge: 'වෘත්තීය අවස්ථා', join_title: 'අපගේ කණ්ඩායමට එක්වන්න',
+        join_desc: 'ක්‍රීඩා නිර්මාණය, කේතනය, 3D කලාව හෝ AI ගැන උනන්දුවක් දක්වනවාද? අදම අප හා එක්වන්න.',
+        form_title: 'සංවර්ධක අයදුම්පත',
+        label_name: 'සම්පූර්ණ නම *', label_email: 'ඊමේල් / දුරකථන අංකය *', label_role: 'තනතුර තෝරන්න',
+        label_msg: 'පණිවිඩය / Portfolio සබැඳිය', btn_submit_wa: 'WhatsApp හරහා යවන්න',
+        contact_title: 'ඔබේ සිහින ක්‍රීඩාව නිර්මාණය කිරීමට සූදානම්ද?',
+        contact_sub: 'WhatsApp හරහා අපගේ කණ්ඩායම සමඟ සෘජුවම කතා කරන්න.',
+        copy_num: 'අංකය පිටපත් කරන්න', chat_wa_btn: 'WhatsApp හරහා කතා කරන්න (0723344343) ↗',
+        modal_badge: 'AI මෙවලම් සජීවී පෙරදසුන',
+        typer_lines: [
+          'SNon VBD ක්‍රීඩා එන්ජිම 120 FPS වේගයෙන් ක්‍රියාත්මකයි...',
+          'EthicalExploit ආරක්ෂක පද්ධතිය: සක්‍රීයයි',
+          'AI-බලගැන්වූ 2D & 3D නිර්මාණ මෙවලම් සූදානම්...',
+          'Build the Future of Interactive Gaming'
+        ]
+      }
+    };
+
+    let currentLang = 'en';
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      document.body.classList.toggle('lang-si', lang === 'si');
+      document.getElementById('langLabel').textContent = lang === 'en' ? 'සිංහල' : 'EN';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (I18N[lang][key]) {
+          el.textContent = I18N[lang][key];
+          if (el.classList.contains('cyber-glitch')) {
+            el.setAttribute('data-text', I18N[lang][key]);
+          }
+        }
+      });
+    }
+
+    document.getElementById('langToggle').addEventListener('click', () => {
+      applyLanguage(currentLang === 'en' ? 'si' : 'en');
+    });
+
+    // --- TOAST HELPER ---
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    // --- BOOT PRELOADER (1.2s) ---
+    let bootPct = 0;
+    const preloader = document.getElementById('preloader');
+    const bootFill = document.getElementById('bootProgressFill');
+    const bootStatus = document.getElementById('bootStatus');
+    const finishBoot = () => {
+      clearInterval(bootTimer);
+      preloader.classList.add('hidden');
+    };
+    const bootTimer = setInterval(() => {
+      bootPct += 10;
+      bootFill.style.width = bootPct + '%';
+      if (bootPct >= 80) bootStatus.textContent = 'ETHICALEXPLOIT SHIELD: ACCESS GRANTED';
+      if (bootPct >= 100) setTimeout(finishBoot, 160);
+    }, 95);
+    document.getElementById('skipBootBtn').addEventListener('click', finishBoot);
+
+    // --- MOBILE MENU ---
+    const menuToggle = document.getElementById('menuToggle');
+    const mobileMenu = document.getElementById('mobileMenu');
+    menuToggle.addEventListener('click', () => mobileMenu.classList.toggle('open'));
+    mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.remove('open')));
+
+    // --- SCROLL PROGRESS BAR ---
+    const scrollBar = document.getElementById('scrollBar');
+    window.addEventListener('scroll', () => {
+      const total = document.documentElement.scrollHeight - window.innerHeight;
+      scrollBar.style.width = (total > 0 ? (window.scrollY / total) * 100 : 0) + '%';
+    }, { passive: true });
+
+    // --- TELEMETRY FLICKER ---
+    setInterval(() => {
+      document.getElementById('telFps').textContent = 117 + Math.floor(Math.random() * 6);
+      document.getElementById('telPing').textContent = (11 + Math.floor(Math.random() * 9)) + 'ms';
+      document.getElementById('telLoad').textContent = (36 + Math.floor(Math.random() * 14)) + '%';
+      document.getElementById('telNodes').textContent = 508 + Math.floor(Math.random() * 12);
+    }, 1100);
+
+    // --- LIVE TERMINAL TYPING ---
+    let typerIdx = 0, typerPos = 0, typerDel = false;
+    function tickTyper() {
+      const lines = I18N[currentLang].typer_lines;
+      const line = lines[typerIdx % lines.length];
+      const target = document.getElementById('typerText');
+      if (!typerDel) {
+        typerPos++;
+        target.textContent = line.slice(0, typerPos);
+        if (typerPos >= line.length) {
+          typerDel = true;
+          return setTimeout(tickTyper, 1300);
+        }
+      } else {
+        typerPos--;
+        target.textContent = line.slice(0, typerPos);
+        if (typerPos <= 0) {
+          typerDel = false;
+          typerIdx++;
+        }
+      }
+      setTimeout(tickTyper, typerDel ? 22 : 42);
+    }
+    tickTyper();
+
+    // --- SNon VBD SNIPPETS ---
+    const SNIPPETS = {
+      player: {
+        raw: `// SNon VBD v2.7 - Basic Player Controller
+entity Hero = spawn("cyber_ninja.spr", x: 120, y: 340)
+physics.enable(Hero, gravity: 9.8, bounce: 0.1)
+
+on frameUpdate(delta):
+    if input.hold("RIGHT") -> Hero.moveX(280 * delta)
+    if input.hold("LEFT")  -> Hero.moveX(-280 * delta)
+    if input.press("JUMP") && Hero.onGround:
+        Hero.impulseY(-520)
+        fx.emit("neon_spark", Hero.pos, color: #00f0ff)
+end`,
+        logs: [
+          '[00:00.01] SNon VBD Compiler v2.7 initialized...',
+          '[00:00.04] Loaded sprite asset: cyber_ninja.spr',
+          '[00:00.08] Physics body attached (gravity: 9.8)',
+          '[00:00.12] Input bindings OK: LEFT, RIGHT, JUMP',
+          '[00:00.18] Simulation OK — Running at 120 FPS.'
+        ]
+      },
+      enemy: {
+        raw: `// SNon VBD v2.7 - Smart Stealth Drone AI
+agent Drone = spawn("sentinel_ai.glb", pos: [0, 12, -8])
+Drone.visionRange = 18.0
+
+on sensorDetect(target):
+    if target.tag == "PLAYER" && EthicalExploit.verify(target):
+        Drone.setState("PURSUE")
+        Drone.lockLaser(target.pos, color: #ff003c)
+        broadcast("ALERT_SQUAD", target.lastKnownPos)
+end`,
+        logs: [
+          '[00:00.01] Compiling AI Behavior Tree...',
+          '[00:00.05] EthicalExploit integrity guard enabled.',
+          '[00:00.11] Vision cone raycaster active (18.0m).',
+          '[00:00.19] AI Agent deployed successfully.'
+        ]
+      },
+      shader: {
+        raw: `// SNon VBD v2.7 - Neon Bloom Shader Effect
+shader CyberGlow(target):
+    pass.emissive = mix(#ff003c, #00f0ff, sin(time * 2.5))
+    pass.bloomStrength = 1.85
+    pass.scanlineOverlay = true
+    applyPostFX(target, pass)
+end`,
+        logs: [
+          '[00:00.01] Compiling GLSL shader pipeline...',
+          '[00:00.05] Emissive ramp bound (#ff003c -> #00f0ff).',
+          '[00:00.09] PostFX bloom pass enabled (1.85).',
+          '[00:00.14] Shader compiled with 0 warnings.'
+        ]
+      }
+    };
+
+    function highlightCode(code) {
+      return code
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/(\/\/.*)/g, '<span class="tok-com">$1</span>')
+        .replace(/(".*?")/g, '<span class="tok-str">$1</span>')
+        .replace(/\b(entity|agent|shader|on|if|end|true|false)\b/g, '<span class="tok-kw">$1</span>')
+        .replace(/\b(spawn|physics|input|fx|broadcast|applyPostFX|mix|sin|EthicalExploit)\b/g, '<span class="tok-fn">$1</span>')
+        .replace(/\b(\d+\.?\d*)\b/g, '<span class="tok-num">$1</span>');
+    }
+
+    let activeSnippet = 'player';
+    const codeDisplay = document.getElementById('codeDisplay');
+    const consoleOutput = document.getElementById('consoleOutput');
+    codeDisplay.innerHTML = highlightCode(SNIPPETS[activeSnippet].raw);
+
+    document.querySelectorAll('.pg-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.pg-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        activeSnippet = tab.dataset.snippet;
+        codeDisplay.innerHTML = highlightCode(SNIPPETS[activeSnippet].raw);
+        consoleOutput.innerHTML = `<div class="console-log">// Loaded ${activeSnippet}. Click "Run Simulation".</div>`;
+      });
+    });
+
+    document.getElementById('copyCodeBtn').addEventListener('click', () => {
+      navigator.clipboard?.writeText(SNIPPETS[activeSnippet].raw);
+      showToast('Code copied to clipboard!');
+    });
+
+    document.getElementById('runSimBtn').addEventListener('click', () => {
+      consoleOutput.innerHTML = '<div class="console-log">[INIT] Compiling SNon VBD script...</div>';
+      SNIPPETS[activeSnippet].logs.forEach((line, idx) => {
+        setTimeout(() => {
+          const div = document.createElement('div');
+          div.className = 'console-log';
+          div.textContent = line;
+          consoleOutput.appendChild(div);
+        }, (idx + 1) * 260);
+      });
+    });
+
+    // --- 2D & 3D SWITCHER ---
+    const DEV_DATA = {
+      '2d': [
+        { tag: 'PHYSICS', title: 'High-Speed Sprite Physics', desc: 'Built-in 2D rigidbody and polygon collision solver tuned for 60–120 FPS mobile gameplay.' },
+        { tag: 'LEVELS', title: 'Smart Tilemap Studio', desc: 'Auto-tiling, parallax backgrounds, and procedural generators with one-click collision layers.' },
+        { tag: 'SHADERS', title: '2D Dynamic Neon Lighting', desc: 'Normal-mapped sprites, real-time soft shadows, bloom shaders, and particle glow effects.' },
+        { tag: 'ANIMATION', title: 'Skeletal & Spine Animation', desc: 'Smooth bone-based rigging, inverse kinematics, and state blending for responsive characters.' }
+      ],
+      '3d': [
+        { tag: 'GRAPHICS', title: 'PBR Materials & Shaders', desc: 'Physically-based rendering with metallic, roughness, emissive neon maps, and node shaders.' },
+        { tag: 'LIGHTING', title: 'Real-Time Lighting & Shadows', desc: 'Volumetric fog, global illumination probes, and crisp dynamic shadows for PC & Mobile.' },
+        { tag: 'RIGGING', title: '3D Rigging & Motion Blending', desc: 'Import GLB/FBX characters effortlessly with automated retargeting and cloth physics.' },
+        { tag: 'EXPORT', title: 'Cross-Platform 3D Export', desc: 'Deploy a single project simultaneously to Android APK/AAB, Windows PC, and WebGL.' }
+      ]
+    };
+
+    function renderDevCards(mode) {
+      const container = document.getElementById('devCardsContainer');
+      const is2D = mode === '2d';
+      container.innerHTML = DEV_DATA[mode].map(item => `
+        <div class="cyber-card ${is2D ? 'accent-red' : 'accent-cyan'} reveal visible" data-tilt>
+          <span class="tick tick-tl"></span><span class="tick tick-tr"></span><span class="tick tick-bl"></span><span class="tick tick-br"></span>
+          <span class="tag-pill ${is2D ? 'tag-red' : 'tag-cyan'}">${item.tag}</span>
+          <h3 class="font-tech" style="font-size:20px;margin-bottom:8px;color:#fff;">${item.title}</h3>
+          <p style="font-size:13px;color:var(--muted);">${item.desc}</p>
+        </div>
+      `).join('');
+      bindTiltCards();
+    }
+    renderDevCards('2d');
+
+    document.getElementById('btn2D').addEventListener('click', () => {
+      document.getElementById('btn2D').className = 'mode-btn active-2d';
+      document.getElementById('btn3D').className = 'mode-btn';
+      renderDevCards('2d');
+    });
+    document.getElementById('btn3D').addEventListener('click', () => {
+      document.getElementById('btn3D').className = 'mode-btn active-3d';
+      document.getElementById('btn2D').className = 'mode-btn';
+      renderDevCards('3d');
+    });
+
+    // --- AI TOOLS & MODAL ---
+    const AI_TOOLS = [
+      {
+        title: 'AI NPC Dialogue Generator', accent: 'cyan',
+        desc: 'Generate branching RPG quests, dynamic personalities, and bilingual English/Sinhala dialogues instantly.',
+        prompt: 'Create a cyberpunk street vendor NPC greeting in Colombo 2099.',
+        output: 'NPC [Kavi]: "Ayubowan, runner! Need encrypted plasma cells or a clean firmware patch? EthicalExploit drones are sweeping Galle Road tonight."\n[Choice 1]: "Show me the plasma mods."\n[Choice 2]: "What happened to the drone grid?"'
+      },
+      {
+        title: 'Procedural Level Builder', accent: 'red',
+        desc: 'Describe a biome or arena and let our AI generate balanced layouts, spawn points, and navigation meshes.',
+        prompt: 'Generate a 2D neon rooftop arena with 3 vertical tiers.',
+        output: 'Level Grid: 64x32 tiles generated.\n• Tier 1: Cover barriers & med-packs.\n• Tier 2: Jump-pads connecting holographic billboards.\n• Tier 3: Sniper perch + Legendary Loot Vault.\n• NavMesh status: Verified (0 unreachable nodes).'
+      },
+      {
+        title: 'EthicalExploit Bug & Security AI', accent: 'red',
+        desc: 'Automated static analysis detects memory leaks, speed-hack vectors, and packet tampering before release.',
+        prompt: 'Scan SNon VBD multiplayer inventory sync script.',
+        output: '[SCAN COMPLETE] — 2 Warnings Found:\n1. [MEDIUM] Client-side coin value accepted without server signature.\n   → Fix: Wrap in EthicalExploit.signPacket().\n2. [LOW] Unbounded particle loop detected.\n   → Fix: Cap max emitter pool to 120 instances.'
+      },
+      {
+        title: 'Auto-Texture & Asset Synthesizer', accent: 'cyan',
+        desc: 'Create seamless PBR textures, cyber-sci-fi icons, UI panels, and ambient sound effects from prompts.',
+        prompt: 'Synthesize seamless wet asphalt texture with neon red reflections.',
+        output: 'Asset Ready: asphalt_cyber_01\n• Diffuse Map: 2048x2048 PNG\n• Normal Map: Tangent-space verified\n• Roughness Map: Rain puddle mask applied'
+      }
+    ];
+
+    const aiContainer = document.getElementById('aiCardsContainer');
+    aiContainer.innerHTML = AI_TOOLS.map((t, idx) => `
+      <div class="cyber-card accent-${t.accent} reveal" data-tilt>
+        <span class="tick tick-tl"></span><span class="tick tick-tr"></span><span class="tick tick-bl"></span><span class="tick tick-br"></span>
+        <span class="tag-pill tag-${t.accent}">AI TOOL</span>
+        <h3 class="font-gaming" style="font-size:20px;margin-bottom:8px;">${t.title}</h3>
+        <p style="font-size:14px;color:var(--muted);margin-bottom:20px;">${t.desc}</p>
+        <button class="pg-btn open-ai-btn" data-idx="${idx}" style="border-color:var(--${t.accent});color:var(--${t.accent});">Test Interactive Demo →</button>
+      </div>
+    `).join('');
+
+    const aiModal = document.getElementById('aiModal');
+    document.querySelectorAll('.open-ai-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tool = AI_TOOLS[btn.dataset.idx];
+        document.getElementById('modalTitle').textContent = tool.title;
+        document.getElementById('modalPrompt').textContent = tool.prompt;
+        document.getElementById('modalOutput').textContent = tool.output;
+        aiModal.classList.add('open');
+      });
+    });
+    const closeModal = () => aiModal.classList.remove('open');
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('modalCloseAction').addEventListener('click', closeModal);
+    aiModal.addEventListener('click', (e) => { if (e.target === aiModal) closeModal(); });
+
+    // --- JOIN TEAM ROLES & WHATSAPP FORM ---
+    const ROLES = [
+      { title: 'Game Programmer', stack: 'SNon VBD / C# / JS' },
+      { title: '2D / 3D Artist', stack: 'Blender / Spine / Shaders' },
+      { title: 'AI Engineer', stack: 'NPC AI / Procedural Gen' },
+      { title: 'Sound Designer', stack: 'SFX / Synth Audio' },
+      { title: 'Beta Tester & QA', stack: 'Bug Hunting / Security' }
+    ];
+    const rolesList = document.getElementById('rolesList');
+    const appRole = document.getElementById('appRole');
+    rolesList.innerHTML = ROLES.map((r, i) => `
+      <div class="role-item ${i === 0 ? 'selected' : ''}" data-role="${r.title}">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong class="font-tech" style="font-size:18px;">${r.title}</strong>
+          <span class="font-mono" style="font-size:11px;color:#00f0ff;background:rgba(0,240,255,0.1);padding:2px 8px;border-radius:6px;">${r.stack}</span>
+        </div>
+      </div>
+    `).join('');
+    rolesList.querySelectorAll('.role-item').forEach(el => {
+      el.addEventListener('click', () => {
+        rolesList.querySelectorAll('.role-item').forEach(x => x.classList.remove('selected'));
+        el.classList.add('selected');
+        appRole.value = el.dataset.role;
+      });
+    });
+
+    document.getElementById('joinForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('appName').value.trim();
+      const email = document.getElementById('appEmail').value.trim();
+      const role = appRole.value;
+      const msg = document.getElementById('appMsg').value.trim();
+      const err = document.getElementById('formError');
+      if (!name || !email) {
+        err.style.display = 'block';
+        err.textContent = 'Please enter your name and email/phone number.';
+        return;
+      }
+      err.style.display = 'none';
+      const text = `Hello LANKA GAME STUDIO! I want to join your team.\n\nName: ${name}\nContact: ${email}\nRole: ${role}\nMessage: ${msg || '-'}`;
+      window.open(`https://wa.me/94723344343?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+      showToast('Opening WhatsApp with your application!');
+    });
+
+    // --- COPY PHONE NUMBER ---
+    document.getElementById('copyPhoneBtn').addEventListener('click', () => {
+      navigator.clipboard?.writeText('0723344343');
+      showToast('Contact number 0723344343 copied!');
+    });
+
+    // --- 3D TILT HOVER CARDS ---
+    function bindTiltCards() {
+      document.querySelectorAll('[data-tilt]').forEach(card => {
+        card.onmousemove = (e) => {
+          const r = card.getBoundingClientRect();
+          const x = e.clientX - r.left, y = e.clientY - r.top;
+          const rx = ((y - r.height / 2) / (r.height / 2)) * -6;
+          const ry = ((x - r.width / 2) / (r.width / 2)) * 6;
+          card.style.transform = `perspective(800px) rotateX(${rx}deg) rotateY(${ry}deg) scale3d(1.02,1.02,1.02)`;
+        };
+        card.onmouseleave = () => {
+          card.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg) scale3d(1,1,1)';
+        };
+      });
+    }
+    bindTiltCards();
+
+    // --- SCROLL REVEAL (IntersectionObserver) ---
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    // --- FULLSCREEN CYBERPUNK CANVAS (3D GRID + HEX RAIN + PARTICLES + SPOTLIGHT) ---
+    const canvas = document.getElementById('cyberCanvas');
+    const ctx = canvas.getContext('2d');
+    let W = canvas.width = window.innerWidth;
+    let H = canvas.height = window.innerHeight;
+    let mouse = { x: -1000, y: -1000 };
+
+    window.addEventListener('resize', () => {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    });
+    window.addEventListener('mousemove', (e) => { mouse = { x: e.clientX, y: e.clientY }; });
+
+    const hexChars = '0123456789ABCDEF<>#/*';
+    const cols = Math.floor(W / 32);
+    const drops = Array.from({ length: cols }, () => Math.random() * H);
+    const particles = Array.from({ length: 42 }, () => ({
+      x: Math.random() * W, y: Math.random() * H,
+      vx: (Math.random() - 0.5) * 0.45, vy: (Math.random() - 0.5) * 0.45,
+      r: Math.random() * 2 + 0.8,
+      c: Math.random() > 0.5 ? '#ff003c' : '#00f0ff'
+    }));
+    let gridOffset = 0;
+
+    function animateCanvas() {
+      ctx.clearRect(0, 0, W, H);
+
+      // Mouse spotlight
+      if (mouse.x > 0) {
+        const g = ctx.createRadialGradient(mouse.x, mouse.y, 10, mouse.x, mouse.y, 320);
+        g.addColorStop(0, 'rgba(0, 240, 255, 0.12)');
+        g.addColorStop(0.5, 'rgba(255, 0, 60, 0.05)');
+        g.addColorStop(1, 'transparent');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // Hex rain
+      ctx.font = '13px monospace';
+      for (let i = 0; i < drops.length; i++) {
+        ctx.fillStyle = i % 3 === 0 ? 'rgba(255, 0, 60, 0.14)' : 'rgba(0, 240, 255, 0.12)';
+        ctx.fillText(hexChars[Math.floor(Math.random() * hexChars.length)], i * 32 + 8, drops[i]);
+        drops[i] += 0.9 + (i % 4) * 0.35;
+        if (drops[i] > H + 20) drops[i] = -20;
+      }
+
+      // 3D moving neon grid floor
+      const horizonY = H * 0.64;
+      gridOffset = (gridOffset + 1.2) % 44;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, horizonY, W, H - horizonY);
+      ctx.clip();
+
+      for (let z = 0; z < 16; z++) {
+        const p = (z * 44 + gridOffset) / (16 * 44);
+        const y = horizonY + Math.pow(p, 2.2) * (H - horizonY);
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y);
+        ctx.strokeStyle = `rgba(0, 240, 255, ${p * 0.22})`;
+        ctx.stroke();
+      }
+      const vx = W / 2;
+      for (let i = -14; i <= 14; i++) {
+        ctx.beginPath(); ctx.moveTo(vx + i * 26, horizonY); ctx.lineTo(vx + i * 190, H);
+        ctx.strokeStyle = Math.abs(i) % 3 === 0 ? 'rgba(255, 0, 60, 0.16)' : 'rgba(0, 240, 255, 0.1)';
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Horizon laser glow
+      const hg = ctx.createLinearGradient(0, horizonY, W, horizonY);
+      hg.addColorStop(0, 'transparent');
+      hg.addColorStop(0.5, 'rgba(255, 0, 60, 0.45)');
+      hg.addColorStop(1, 'transparent');
+      ctx.fillStyle = hg;
+      ctx.fillRect(0, horizonY - 1, W, 2);
+
+      // Particles
+      particles.forEach((p, i) => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > W) p.vx *= -1;
+        if (p.y < 0 || p.y > H) p.vy *= -1;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.c; ctx.shadowBlur = 10; ctx.shadowColor = p.c; ctx.fill(); ctx.shadowBlur = 0;
+        for (let j = i + 1; j < particles.length; j++) {
+          const p2 = particles[j];
+          const d = Math.hypot(p.x - p2.x, p.y - p2.y);
+          if (d < 110) {
+            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle = p.c === '#ff003c' ? `rgba(255,0,60,${(1 - d / 110) * 0.15})` : `rgba(0,240,255,${(1 - d / 110) * 0.15})`;
+            ctx.stroke();
+          }
+        }
+      });
+
+      requestAnimationFrame(animateCanvas);
+    }
+    animateCanvas();
+  </script>
+</body>
+</html>
